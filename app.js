@@ -1,8 +1,8 @@
-/* chatbot-PhanMemDang — giao diện web. Phiên bản 1.0.0 — 12/12/2026 */
+/* chatbot-PhanMemDang — giao diện web. Phiên bản 1.0.1 — 12/12/2026 */
 (function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var CFG = window.CHATBOT_CONFIG || {};
   var URL_API = String(CFG.SCRIPT_URL || '').trim();
   var LS_KHO = 'cbpmd_kho_v1', LS_TEN = 'cbpmd_ten', SS_TOKEN = 'cbpmd_token';
@@ -56,11 +56,11 @@
     if (!URL_API) return Promise.reject(new Error('Chưa cấu hình kết nối (SCRIPT_URL trong config.js).'));
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 45000);
-    var opt = method === 'GET' ? { method: 'GET' } : {
+    var opt = method === 'GET' ? { method: 'GET', cache: 'no-store' } : {
       method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body)
     };
     if (ctrl) opt.signal = ctrl.signal;
-    var url = method === 'GET' ? URL_API + (URL_API.indexOf('?') < 0 ? '?' : '&') + 'action=' + encodeURIComponent(body.action) + '&_=' + Date.now() : URL_API;
+    var url = method === 'GET' ? URL_API + (URL_API.indexOf('?') < 0 ? '?' : '&') + 'action=' + encodeURIComponent(body.action) : URL_API;
     return fetch(url, opt).then(function (r) {
       if (!r.ok) throw new Error('Máy chủ trả lỗi ' + r.status + '.');
       return r.json();
@@ -82,7 +82,10 @@
 
   // ---------- Tải kho công khai ----------
   function loadPublic() {
-    return api({ action: 'public' }, 'GET').then(function (res) {
+    // Thử GET trước; nếu trình duyệt chặn thì thử lại bằng POST (đường gọi khác của Apps Script)
+    return api({ action: 'public' }, 'GET').catch(function () {
+      return api({ action: 'public' });
+    }).then(function (res) {
       setKho(res.apps || [], res.items || [], res.luc, false);
       try { localStorage.setItem(LS_KHO, JSON.stringify({ apps: state.apps, items: state.items, luc: res.luc })); } catch (e) { /* bộ nhớ đầy: bỏ qua */ }
     }).catch(function (e) {
