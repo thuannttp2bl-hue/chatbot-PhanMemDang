@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>chatbot-PhanMemDang — Hỏi đáp hướng dẫn phần mềm</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{
+  --primary:#C2413B; --primary-dark:#9E2F2A; --primary-soft:#F7E4E2;
+  --bg:#FCF7F6; --surface:#FFFFFF; --text:#382523; --muted:#7A6461; --border:#EEDFDA;
+  --success:#15803D; --success-soft:#E3F3E8; --warning:#A16207; --warning-soft:#FBF1DC;
+  --danger:#B91C1C; --danger-soft:#FBE4E4; --info:#1D4E89; --info-soft:#E3ECF7;
+  --radius:12px; --font:"Segoe UI",Arial,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);font-size:16px;line-height:1.5;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary-dark)}
+.hidden{display:none!important}
+
+/* Thanh trên */
+.topbar{background:var(--primary);color:#fff;padding:10px 16px calc(0px);flex:0 0 auto}
+.topbar-row{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.brand{font-weight:700;font-size:18px;white-space:nowrap}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.tabs{display:flex;gap:4px;max-width:900px;margin:8px auto 0}
+.tab{background:transparent;border:0;color:#fff;opacity:.8;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--primary-dark);opacity:1}
+.tab .badge{background:#fff;color:var(--primary-dark);border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+.tab[aria-selected="true"] .badge{background:var(--primary);color:#fff}
+
+main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.page{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.wrap{max-width:900px;width:100%;margin:0 auto;padding:16px}
+.scroll{overflow:auto}
+
+.banner{max-width:900px;margin:8px auto 0;width:calc(100% - 32px);padding:10px 14px;border-radius:10px;font-size:14px}
+.banner.warn{background:var(--warning-soft);color:#6B4504;border:1px solid #EBD6A8}
+.banner.err{background:var(--danger-soft);color:#7F1414;border:1px solid #F0C2C2}
+
+/* Hỏi đáp */
+.app-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.app-pick label{font-size:14px;color:var(--muted)}
+select,input[type=text],input[type=password],input[type=url],textarea{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px 12px;width:100%}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:3px solid #F2B8B4;outline-offset:1px}
+.app-pick select{width:auto;max-width:100%;flex:1 1 220px}
+.chat{flex:1 1 auto;overflow:auto;padding:8px 0 16px}
+.msg{display:flex;margin:10px 0}
+.msg.user{justify-content:flex-end}
+.bubble{max-width:85%;padding:10px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--border);white-space:normal;overflow-wrap:anywhere}
+.msg.user .bubble{background:var(--primary);color:#fff;border-color:var(--primary);border-bottom-right-radius:4px}
+.msg.bot .bubble{border-bottom-left-radius:4px}
+.answer h3{margin:0 0 6px;font-size:16px}
+.answer .tag{display:inline-block;font-size:12px;background:var(--primary-soft);color:var(--primary-dark);border-radius:8px;padding:1px 8px;margin-bottom:6px}
+.answer .steps{white-space:pre-wrap;margin:6px 0}
+.answer .who{background:var(--info-soft);color:var(--info);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+.answer .err-text{font-size:13px;color:var(--muted);border-left:3px solid var(--border);padding-left:8px;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1px solid var(--primary);color:var(--primary-dark);background:#fff;border-radius:16px;padding:6px 12px;cursor:pointer;font-size:14px;text-align:left}
+.chip:hover{background:var(--primary-soft)}
+.composer{border-top:1px solid var(--border);background:var(--surface);flex:0 0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.composer form{max-width:900px;margin:0 auto;display:flex;gap:8px}
+.composer textarea{resize:none;height:46px;max-height:120px}
+
+/* Nút */
+.btn{border:1px solid var(--primary);background:var(--primary);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{background:var(--primary-dark)}
+.btn.secondary{background:#fff;color:var(--primary-dark)}
+.btn.secondary:hover{background:var(--primary-soft)}
+.btn.ghost{background:transparent;border-color:var(--border);color:var(--text)}
+.btn.success{background:var(--success);border-color:var(--success)}
+.btn.danger{background:#fff;border-color:var(--danger);color:var(--danger)}
+.btn.small{padding:6px 10px;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* Form, thẻ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h2{margin:0 0 12px;font-size:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.field .hint{font-size:13px;color:var(--muted);margin-top:2px}
+.req{color:var(--danger)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.field{flex:1 1 240px}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:12px}
+.check input{margin-top:4px}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subtab{border:1px solid var(--border);background:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.subtab[aria-selected="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.notice{border-radius:10px;padding:10px 14px;margin:8px 0;font-size:14px}
+.notice.ok{background:var(--success-soft);color:#0F5A2B}
+.notice.err{background:var(--danger-soft);color:#7F1414}
+.notice.info{background:var(--info-soft);color:var(--info)}
+.notice.warn{background:var(--warning-soft);color:#6B4504}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#FBF0EE;position:sticky;top:0}
+.table-wrap{max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:10px}
+.st{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.st.ok{background:var(--success-soft);color:var(--success)}
+.st.err{background:var(--danger-soft);color:var(--danger)}
+.st.warn{background:var(--warning-soft);color:var(--warning)}
+.st.muted{background:#EEE;color:#555}
+.list-item{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff;cursor:pointer;display:block;width:100%;text-align:left}
+.list-item:hover{border-color:var(--primary)}
+.list-item .meta{font-size:13px;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar select,.toolbar input{width:auto;flex:1 1 160px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.empty{color:var(--muted);text-align:center;padding:24px}
+
+/* Hộp thoại */
+.modal-bg{position:fixed;inset:0;background:rgba(40,20,18,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--surface);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+@media(min-width:720px){.modal-bg{align-items:center}.modal{border-radius:16px}}
+.modal h2{margin:0 0 4px;font-size:18px}
+.modal .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;position:sticky;bottom:-16px;background:#fff;padding:10px 0}
+
+@media(max-width:560px){
+  .brand small{display:none}
+  .tab{padding:9px 10px;font-size:15px}
+  .bubble{max-width:92%}
+  .wrap{padding:12px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">chatbot-PhanMemDang<small>Hỏi đáp cách thao tác trên các phần mềm khối Đảng</small></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-page="chat" aria-selected="true">Hỏi đáp</button>
+    <button class="tab" role="tab" data-page="nap" aria-selected="false">Nạp câu hỏi</button>
+    <button class="tab" role="tab" data-page="admin" aria-selected="false">Quản trị <span class="badge hidden" id="pendingBadge"></span></button>
+  </nav>
+</header>
+
+<div id="banners"></div>
+
+<main>
+  <!-- HỎI ĐÁP -->
+  <section class="page" id="page-chat">
+    <div class="wrap" style="padding-bottom:0">
+      <div class="app-pick">
+        <label for="appFilter">Phần mềm:</label>
+        <select id="appFilter"><option value="">Tất cả phần mềm</option></select>
+      </div>
+    </div>
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="wrap" id="chatInner" style="padding-top:0"></div>
+    </div>
+    <div class="composer">
+      <form id="askForm" autocomplete="off">
+        <textarea id="askInput" rows="1" placeholder="Gõ câu hỏi hoặc nội dung lỗi…" aria-label="Câu hỏi"></textarea>
+        <button class="btn" type="submit" id="askBtn">Gửi</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- NẠP CÂU HỎI -->
+  <section class="page scroll hidden" id="page-nap">
+    <div class="wrap">
+      <div class="card">
+        <div class="field" style="margin-bottom:0">
+          <label for="napTen">Họ tên người nạp <span class="req">*</span></label>
+          <input type="text" id="napTen" maxlength="120" placeholder="Ví dụ: Nguyễn Văn A">
+          <div class="hint">Câu bạn nạp sẽ ở trạng thái <b>Chờ duyệt</b>. Người được phân quyền duyệt xong thì chatbot mới dùng để trả lời.</div>
+        </div>
+      </div>
+      <div class="subtabs" role="tablist">
+        <button class="subtab" data-nap="mot" aria-selected="true">Nạp từng câu</button>
+        <button class="subtab" data-nap="lo" aria-selected="false">Nạp từ file Excel</button>
+      </div>
+
+      <form class="card" id="napForm" autocomplete="off">
+        <h2>Nạp từng câu</h2>
+        <div class="field">
+          <label for="fUd">Phần mềm / ứng dụng <span class="req">*</span></label>
+          <select id="fUd"><option value="">— Chọn —</option></select>
+        </div>
+        <div class="field">
+          <label for="fHoi">Câu hỏi <span class="req">*</span></label>
+          <textarea id="fHoi" rows="2" maxlength="500" placeholder="Ví dụ: Nộp Đảng phí báo có giao dịch đang được xử lý"></textarea>
+        </div>
+        <div class="field">
+          <label for="fLoi">Nội dung thông báo lỗi (nếu có)</label>
+          <textarea id="fLoi" rows="2" maxlength="1000" placeholder="Chép nguyên văn thông báo trên màn hình"></textarea>
+        </div>
+        <div class="field">
+          <label for="fTuKhoa">Từ khóa (cách nhau dấu phẩy)</label>
+          <input type="text" id="fTuKhoa" maxlength="300" placeholder="giao dịch đang xử lý, đảng phí">
+        </div>
+        <label class="check"><input type="checkbox" id="fChuaBiet"> <span>Tôi chưa biết cách xử lý, nhờ người duyệt trả lời giúp</span></label>
+        <div id="xulyBox">
+          <div class="field">
+            <label for="fXuLy">Cách xử lý <span class="req">*</span></label>
+            <textarea id="fXuLy" rows="4" maxlength="5000" placeholder="Ghi từng bước, mỗi bước một dòng"></textarea>
+          </div>
+          <div class="field">
+            <label for="fNguoiXl">Người xử lý <span class="req">*</span></label>
+            <input type="text" id="fNguoiXl" maxlength="200" placeholder="Ví dụ: Bí thư chi bộ">
+          </div>
+          <div class="field">
+            <label for="fLink">Link file hướng dẫn (nếu có)</label>
+            <input type="url" id="fLink" maxlength="1000" placeholder="https://...">
+          </div>
+        </div>
+        <div id="napMsg"></div>
+        <button class="btn" type="submit" id="napBtn">Gửi câu hỏi</button>
+      </form>
+
+      <div class="card hidden" id="napLo">
+        <h2>Nạp từ file Excel</h2>
+        <p style="margin-top:0;font-size:14px">B1. Tải file mẫu, điền mỗi câu một dòng (không đổi tên cột). B2. Chọn file đã điền. B3. Xem kiểm tra rồi bấm Nạp.</p>
+        <div class="toolbar">
+          <button class="btn secondary" type="button" id="btnMau">Tải file mẫu</button>
+          <label class="btn ghost" for="fileExcel" style="font-weight:600">Chọn file Excel…</label>
+          <input type="file" id="fileExcel" accept=".xlsx,.xls,.csv" class="hidden">
+          <span id="fileName" class="hint"></span>
+        </div>
+        <div id="loMsg"></div>
+        <div id="loPreview" class="hidden">
+          <div id="loSummary" class="notice info"></div>
+          <label class="check"><input type="checkbox" id="boQuaTrung" checked> <span>Bỏ qua các câu trùng với câu đã có trong kho (cùng phần mềm, cùng câu hỏi)</span></label>
+          <div class="table-wrap"><table><thead><tr><th>Dòng</th><th>Phần mềm</th><th>Câu hỏi</th><th>Kiểm tra</th></tr></thead><tbody id="loBody"></tbody></table></div>
+          <div style="margin-top:12px"><button class="btn" type="button" id="btnNapLo">Nạp</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUẢN TRỊ -->
+  <section class="page scroll hidden" id="page-admin">
+    <div class="wrap">
+      <form class="card" id="loginForm" autocomplete="on" style="max-width:420px;margin:24px auto">
+        <h2>Đăng nhập người duyệt</h2>
+        <div class="field"><label for="lgTen">Họ tên</label><input type="text" id="lgTen" autocomplete="username" maxlength="120"></div>
+        <div class="field"><label for="lgMk">Mật khẩu</label><input type="password" id="lgMk" autocomplete="current-password"></div>
+        <div id="lgMsg"></div>
+        <button class="btn" type="submit" id="lgBtn">Đăng nhập</button>
+        <p class="hint" style="font-size:13px;color:var(--muted)">Chỉ người được phân quyền duyệt mới có tài khoản. Quên mật khẩu: nhờ quản trị chính đặt lại.</p>
+      </form>
+
+      <div id="adminArea" class="hidden">
+        <div class="admin-head">
+          <div><b id="adName"></b> <span class="st muted" id="adRole"></span></div>
+          <div class="toolbar" style="margin:0">
+            <button class="btn ghost small" id="btnReload">Tải lại</button>
+            <button class="btn ghost small" id="btnDoiMk">Đổi mật khẩu</button>
+            <button class="btn ghost small" id="btnLogout">Đăng xuất</button>
+          </div>
+        </div>
+        <div class="subtabs" role="tablist">
+          <button class="subtab" data-ad="cho" aria-selected="true">Chờ duyệt <span id="cntCho"></span></button>
+          <button class="subtab" data-ad="kho" aria-selected="false">Kho câu hỏi</button>
+          <button class="subtab" data-ad="ud" aria-selected="false">Phần mềm</button>
+          <button class="subtab hidden" data-ad="nd" aria-selected="false" id="tabNd">Người duyệt</button>
+        </div>
+        <div id="adMsg"></div>
+
+        <div id="ad-cho"></div>
+
+        <div id="ad-kho" class="hidden">
+          <div class="toolbar">
+            <select id="khoTT">
+              <option value="ĐÃ DUYỆT">Đã duyệt</option>
+              <option value="ẨN">Đã ẩn</option>
+              <option value="TỪ CHỐI">Từ chối</option>
+              <option value="">Tất cả trạng thái</option>
+            </select>
+            <select id="khoUd"><option value="">Tất cả phần mềm</option></select>
+            <input type="text" id="khoTim" placeholder="Tìm trong kho…">
+          </div>
+          <div id="khoList"></div>
+        </div>
+
+        <div id="ad-ud" class="hidden">
+          <form class="card" id="udForm">
+            <h2>Thêm phần mềm</h2>
+            <div class="toolbar" style="margin:0">
+              <input type="text" id="udTen" maxlength="120" placeholder="Tên phần mềm / ứng dụng">
+              <button class="btn" type="submit">Thêm</button>
+            </div>
+          </form>
+          <div id="udList"></div>
+        </div>
+
+        <div id="ad-nd" class="hidden">
+          <form class="card" id="ndForm" autocomplete="off">
+            <h2>Thêm người duyệt</h2>
+            <div class="row">
+              <div class="field"><label for="ndTen">Họ tên</label><input type="text" id="ndTen" maxlength="120"></div>
+              <div class="field"><label for="ndMk">Mật khẩu ban đầu (≥ 6 ký tự)</label><input type="text" id="ndMk" autocomplete="new-password"></div>
+              <div class="field"><label for="ndVt">Vai trò</label><select id="ndVt"><option>NGƯỜI DUYỆT</option><option>QUẢN TRỊ CHÍNH</option></select></div>
+            </div>
+            <button class="btn" type="submit">Thêm người duyệt</button>
+          </form>
+          <div id="ndList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+
+<script src="config.js"></script>
+<script src="xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
